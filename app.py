@@ -1,18 +1,16 @@
 import streamlit as st
-from src.config import OPENAI_API_KEY, GENDER_OPTIONS, DURATION_OPTIONS, LANGUAGE_OPTIONS, SYMPTOMS_LIST, MEDICAL_DISCLAIMER
+from src.config import GENDER_OPTIONS, DURATION_OPTIONS, LANGUAGE_OPTIONS, SYMPTOMS_LIST, MEDICAL_DISCLAIMER
 from src.cache_manager import initialize_cache
 from src.chains import get_llm, generate_assessment, stream_narrative
 from src.utils import safe_parse_json
-
-import streamlit as st
 
 # 1. Check if the user has already entered their API key in this session
 if 'api_key_entered' not in st.session_state:
     st.session_state.api_key_entered = False
 
 if not st.session_state.api_key_entered:
-    # --- BEAUTIFUL AUTHENTICATION SCREEN ---
-    
+    # --- API KEY SCREEN ---
+
     # Center-aligned headers using HTML/Markdown
     st.markdown(
         """
@@ -55,29 +53,22 @@ if not st.session_state.api_key_entered:
     st.stop()
 
 # ==========================================
-# --- MAIN DASHBOARD INTERFACE GOES HERE ---
+# --- MAIN DASHBOARD (runs only after a key was entered) ---
 # ==========================================
-# (Everything below this line only runs AFTER they click Continue)
-
-# You can access the key anywhere below using: st.session_state.api_key
-
-st.sidebar.title("MediGuide Settings")
-st.sidebar.success("API Key Provided!")
-# ... the rest of your app code ...
 
 with st.sidebar:
     st.title("MediGuide AI")
+    st.success("API key provided for this session.")
     st.warning(MEDICAL_DISCLAIMER)
-    
-    # REPLACED LINE: Pull the key from the landing page instead of asking again
-    api_key = st.session_state.api_key 
-    
-    cache_type = st.radio("Cache Type", ["InMemoryCache", "SQLiteCache"])
+
+    api_key = st.session_state.api_key
+
+    cache_type = st.radio(
+        "Cache Type",
+        ["InMemoryCache", "SQLiteCache"],
+        help="In-memory is the default. SQLiteCache saves requests to a local .langchain.db file, so only use it when running the app on your own computer.",
+    )
     language = st.selectbox("Language", LANGUAGE_OPTIONS)
-    
-if not api_key:
-    st.info("👈 Please enter your OpenAI API Key in the sidebar to access the assessment form.")
-    st.stop()
 
 # 3. Main Form
 st.title("Patient Symptom Assessment")
@@ -86,7 +77,7 @@ st.error(MEDICAL_DISCLAIMER)
 with st.form("patient_form"):
     col1, col2 = st.columns(2)
     with col1:
-        age = st.text_input("Age", "0")
+        age = st.number_input("Age", min_value=0, max_value=120, value=30, step=1)
         gender = st.selectbox("Gender", GENDER_OPTIONS)
         duration = st.selectbox("Duration of Symptoms", DURATION_OPTIONS)
     with col2:
@@ -101,9 +92,7 @@ with st.form("patient_form"):
 
 # 4. Processing and Output
 if submitted:
-    if not api_key:
-        st.error("Please enter your OpenAI API key in the sidebar.")
-    elif not symptoms:
+    if not symptoms:
         st.error("Please select at least one symptom.")
     else:
         initialize_cache(cache_type)

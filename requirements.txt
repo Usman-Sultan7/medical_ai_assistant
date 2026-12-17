@@ -1,6 +1,5 @@
-streamlit
-langchain
-langchain-openai
-langchain-community
-langchain-core
-python-dotenv
+streamlit>=1.40,<2
+langchain>=1.0,<2
+langchain-openai>=1.0,<2
+langchain-community>=0.4,<0.5
+langchain-core>=1.0,<2

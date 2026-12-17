@@ -1,9 +1,5 @@
-import os
-from dotenv import load_dotenv
-
-# Load the environment variables from .env
-load_dotenv()
-OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "")
+# App settings. The OpenAI API key is NOT read from here: each user enters
+# their own key in the app, and it is kept only in the Streamlit session.
 
 # Form options
 GENDER_OPTIONS = ["Male", "Female", "Other", "Prefer not to say"]
